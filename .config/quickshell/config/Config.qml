@@ -18,7 +18,7 @@ QtObject {
         readonly property string primary: "NotoSans Nerd Font"
         readonly property string secondary: "Inter"
         readonly property QtObject size: QtObject {
-            readonly property int verySmall: 9
+            readonly property int tiny: 8
             readonly property int small: 10
             readonly property int normal: 11
             readonly property int big: 13
@@ -131,6 +131,9 @@ QtObject {
         readonly property int width: 1000
         readonly property int leftMargin: 24
         readonly property int rightMargin: 24
+        readonly property bool showbottomBorder: false
+        readonly property bool showInAllMonitors: false
+        readonly property list<string> monitors: ["eDP-1", "DP-1"]
 
         readonly property QtObject corners: QtObject {
             readonly property bool top: true
