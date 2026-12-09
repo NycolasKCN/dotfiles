@@ -40,8 +40,8 @@ QtObject {
         readonly property QtObject margins: QtObject {
             readonly property int none: 0
             readonly property int small: 4
-            readonly property int normal: 6
             readonly property int medium: 8
+            readonly property int normal: 6
             readonly property int large: 10
             readonly property int big: 16
         }

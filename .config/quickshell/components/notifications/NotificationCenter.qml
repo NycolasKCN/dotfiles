@@ -40,7 +40,10 @@ PanelWindow {
 
     ColumnLayout {
         id: column
-        anchors.fill: parent
+        anchors {
+            fill: parent
+            bottomMargin: 20
+        }
         spacing: Config.sizes.margins.normal
 
         // 'Notifications' text and Clear all button
@@ -86,6 +89,7 @@ PanelWindow {
             Layout.rightMargin: Config.sizes.margins.big
             Layout.bottomMargin: Config.sizes.margins.big
             Layout.alignment: Qt.AlignCenter
+            Layout.topMargin: Config.sizes.margins.normal
             font: Typography.title
             color: Config.colors.muted
             text: "No notifications"
@@ -94,7 +98,10 @@ PanelWindow {
         }
 
         // Content
-        ListView {
+        // Flickable + Repeater em vez de ListView: o ListView reposiciona o
+        // conteúdo (contentY/originY) quando um delegate muda de altura, e era
+        // isso que fazia a lista subir ao expandir um card.
+        Flickable {
             id: list
             visible: root.notifications.length > 0
             Layout.fillWidth: true
@@ -102,17 +109,27 @@ PanelWindow {
             Layout.preferredHeight: contentHeight
             Layout.leftMargin: Config.sizes.margins.big
             Layout.rightMargin: Config.sizes.margins.big
-            // Layout.bottomMargin: Config.sizes.margins.big
+            Layout.bottomMargin: Config.sizes.margins.medium
 
             clip: true
-            spacing: Config.sizes.margins.normal
+            contentWidth: width
+            contentHeight: cards.implicitHeight
             boundsBehavior: Flickable.StopAtBounds
-            model: root.notifications
 
-            delegate: NotificationCard {
-                required property NotificationData modelData
-                width: ListView.view.width
-                n: modelData
+            ColumnLayout {
+                id: cards
+                width: list.width
+                spacing: Config.sizes.margins.normal
+
+                Repeater {
+                    model: root.notifications
+
+                    NotificationCard {
+                        required property NotificationData modelData
+                        Layout.fillWidth: true
+                        n: modelData
+                    }
+                }
             }
         }
     }
