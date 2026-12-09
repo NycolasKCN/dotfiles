@@ -20,6 +20,22 @@ Rectangle {
     readonly property bool canExpand: bodyText.lineCount > collapsedLines
     // "color" converte a string do Config, aí dá pra usar .r/.g/.b no gradiente
     readonly property color bgColor: Config.colors.bg
+    readonly property color accentColor: root.highlightColor
+
+    // --- Ações da notificação ---
+    // root.n.actions é a list<var> do NotificationData: [{ identifier, text, invoke() }].
+    // Só entram as ações com texto (a ação "default" do protocolo costuma vir sem rótulo).
+    readonly property var actionList: {
+        const out = []
+        const src = root.n.actions
+        if (src) {
+            for (let i = 0; i < src.length; i++) {
+                if (src[i].text)
+                    out.push(src[i])
+            }
+        }
+        return out
+    }
 
     implicitHeight: content.implicitHeight + Config.sizes.margins.medium * 2
     radius: Config.sizes.radius.normal
@@ -97,7 +113,7 @@ Rectangle {
                 MouseArea {
                     id: expandArea
                     anchors.fill: parent
-                    anchors.margins: -4        // área de clique um pouco maior que o ícone
+                    anchors.margins: -5
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
@@ -126,6 +142,7 @@ Rectangle {
         Item {
             id: bodyContainer
             Layout.fillWidth: true
+            Layout.topMargin: Config.sizes.margin.large
             visible: bodyText.text !== ""
             clip: true
 
@@ -168,6 +185,81 @@ Rectangle {
                 gradient: Gradient {
                     GradientStop { position: 0.0; color: Qt.rgba(root.bgColor.r, root.bgColor.g, root.bgColor.b, 0) }
                     GradientStop { position: 1.0; color: root.bgColor }
+                }
+            }
+        }
+
+        // Botões de ação: 2 colunas; se sobrar um botão sozinho na última
+        // linha, ele ocupa a linha inteira (1 ação = largura total, 2 = lado a lado)
+        GridLayout {
+            id: actionsGrid
+            Layout.fillWidth: true
+            Layout.topMargin: Config.sizes.margins.large
+            visible: root.actionList.length > 0
+
+            columns: 2
+            columnSpacing: Config.sizes.margins.normal
+            rowSpacing: Config.sizes.margins.normal
+            uniformCellWidths: true
+
+            Repeater {
+                model: root.actionList
+
+                Rectangle {
+                    id: actionButton
+                    required property var modelData
+                    required property int index
+
+                    readonly property bool isLastOdd: index === root.actionList.length - 1
+                                                      && root.actionList.length % 2 === 1
+
+                    Layout.fillWidth: true
+                    Layout.columnSpan: isLastOdd ? 2 : 1
+                    implicitHeight: actionLabel.implicitHeight + Config.sizes.margins.normal * 2
+
+                    radius: Config.sizes.radius.medium
+                    color: Qt.rgba(root.accentColor.r, root.accentColor.g, root.accentColor.b,
+                                   actionArea.pressed ? 0.28 : actionArea.containsMouse ? 0.18 : 0.08)
+                    border {
+                        width: Config.sizes.border
+                        color: Qt.darker(root.highlightColor, 2)
+                    }
+
+                    Behavior on color { ColorAnimation { duration: 120 } }
+
+                    Text {
+                        id: actionLabel
+                        anchors {
+                            left: parent.left
+                            right: parent.right
+                            verticalCenter: parent.verticalCenter
+                            margins: Config.sizes.margins.medium
+                        }
+                        horizontalAlignment: Text.AlignHCenter
+                        elide: Text.ElideRight
+                        text: actionButton.modelData.text
+                        color: actionArea.containsMouse ? root.highlightColor : Config.colors.fg
+                        font: Typography.caption
+                    }
+
+                    MouseArea {
+                        id: actionArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            // lido antes do invoke(): o close() destrói o NotificationData
+                            const keep = root.n.resident
+                            actionButton.modelData.invoke()
+
+                            // resident: só fecha o popup e mantém no center;
+                            // senão a ação "consome" a notificação (como no padrão do protocolo)
+                            if (keep)
+                                root.n.closePopup()
+                            else
+                                root.n.close()
+                        }
+                    }
                 }
             }
         }
