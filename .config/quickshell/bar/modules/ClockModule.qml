@@ -4,7 +4,7 @@ import Quickshell
 import qs.config
 import qs.utils
 import qs.components
-import qs.services.notifications
+import qs.services.controlcenter
 
 Item {
     id: root
@@ -55,7 +55,7 @@ Item {
     MouseArea {
         anchors.fill: parent
         onClicked: {
-            NotificationService.toggle_center();
+            ControlCenterService.toggle_center();
         }
     }
 }

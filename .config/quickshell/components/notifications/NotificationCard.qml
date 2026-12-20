@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Notifications
 import qs.services.notifications
+import qs.components
 import qs.utils
 import qs.config
 
@@ -16,8 +17,11 @@ Rectangle {
     property bool expanded: false
     property bool animateHeight: false      // só anima depois do primeiro clique
 
+    // Altura de uma linha, só para o fade. Não entra no cálculo de altura do card.
     readonly property real bodyLineHeight: bodyText.lineCount > 0 ? bodyText.implicitHeight / bodyText.lineCount : 0
-    readonly property bool canExpand: bodyText.lineCount > collapsedLines
+    // Recolhido: o Text corta em collapsedLines e "truncated" diz se havia mais texto.
+    // Expandido: mantém o botão visível para poder recolher de novo.
+    readonly property bool canExpand: expanded || bodyText.truncated
     // "color" converte a string do Config, aí dá pra usar .r/.g/.b no gradiente
     readonly property color bgColor: Config.colors.bg
     readonly property color accentColor: root.highlightColor
@@ -142,13 +146,11 @@ Rectangle {
         Item {
             id: bodyContainer
             Layout.fillWidth: true
-            Layout.topMargin: Config.sizes.margin.large
+            Layout.topMargin: Config.sizes.margins.tiny
             visible: bodyText.text !== ""
-            clip: true
 
-            implicitHeight: (root.expanded || !root.canExpand)
-                ? bodyText.implicitHeight
-                : root.bodyLineHeight * root.collapsedLines
+            // A altura é simplesmente a do Text (que já limita as linhas quando recolhido)
+            implicitHeight: bodyText.implicitHeight
 
             // Behavior on implicitHeight {
             //     enabled: root.animateHeight
@@ -160,18 +162,19 @@ Rectangle {
                 anchors {
                     top: parent.top
                     left: parent.left
-                    right: parent.right
                 }
+                width: root.width - Config.sizes.margins.medium * 2
 
                 text: root.n.body
                 wrapMode: Text.Wrap
+                maximumLineCount: root.expanded ? 100000 : root.collapsedLines
                 textFormat: Text.StyledText
                 color: Config.colors.fg
                 font: Typography.body
             }
 
             // Fade para a cor do fundo, só quando está recolhido
-            Rectangle {
+            FadeEdge {
                 anchors {
                     left: parent.left
                     right: parent.right
@@ -180,12 +183,7 @@ Rectangle {
                 height: root.bodyLineHeight * 1.1
                 visible: root.canExpand
                 opacity: root.expanded ? 0 : 1
-                // Behavior on opacity { NumberAnimation { duration: 200 } }
-
-                gradient: Gradient {
-                    GradientStop { position: 0.0; color: Qt.rgba(root.bgColor.r, root.bgColor.g, root.bgColor.b, 0) }
-                    GradientStop { position: 1.0; color: root.bgColor }
-                }
+                edge: Qt.BottomEdge
             }
         }
 
@@ -194,7 +192,7 @@ Rectangle {
         GridLayout {
             id: actionsGrid
             Layout.fillWidth: true
-            Layout.topMargin: Config.sizes.margins.large
+            Layout.topMargin: Config.sizes.margins.medium
             visible: root.actionList.length > 0
 
             columns: 2

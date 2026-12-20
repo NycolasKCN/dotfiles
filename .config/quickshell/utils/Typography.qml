@@ -4,6 +4,8 @@ import QtQuick
 import qs.config
 
 QtObject {
+    id: root
+
     readonly property font base: Qt.font({
         family: Config.fonts.primary,
         pointSize: Config.fonts.size.normal,

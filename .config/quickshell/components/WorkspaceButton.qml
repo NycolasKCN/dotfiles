@@ -15,10 +15,22 @@ Rectangle {
                 // Gets the name (e.g., "special:magic")
                 root.activeSpecial = event.parse(2)[0];
             }
+            const [name, monitor] = event.parse(2);
 
-            if (event.name === "workspace") {
-                root.activeSpecial = "";
+            if (monitor === root.workspace.monitor?.name) {
+                root.activeSpecial = name;
             }
+        }
+    }
+
+    function onClick() {
+        const name = root.workspace.name;
+
+        if (name.startsWith("special:")) {
+            // Special workspaces are toggled by name, without the "special:" prefix
+            Hyprland.dispatch(`hl.dsp.workspace.toggle_special("${name.slice("special:".length)}")`);
+        } else {
+            root.workspace.activate();
         }
     }
 
@@ -52,6 +64,6 @@ Rectangle {
 
     MouseArea {
         anchors.fill: parent
-        onClicked: root.workspace.activate()
+        onClicked: root.onClick()
     }
 }

@@ -1,31 +1,24 @@
 import Quickshell
 import Quickshell.Wayland
-import QtQuick.Layouts
 import QtQuick
+import QtQuick.Layouts
 import QtQuick.Controls
 import qs.utils
 import qs.components
 import qs.services.notifications
 import qs.config
 
-PanelWindow {
+Rectangle {
     id: root
     required property list<NotificationData> notifications
 
-    anchors {
-        right: true
-        top: true
-    }
-    margins {
-        right: Config.sizes.margins.medium
-        top: Config.sizes.margins.medium
-    }
+    readonly property int quantNotif: root.notifications.length
 
-    implicitWidth: Config.notifications.centerWidth
-    implicitHeight: Math.min(column.implicitHeight + 20, Config.notifications.centerHeight)
-    exclusionMode: ExclusionMode.Auto
+    readonly property int bottomPadding: 20
+
+    implicitWidth: Config.notifications.panelWidth
+    implicitHeight: Math.min(column.implicitHeight + bottomPadding, Config.notifications.panelHeight)
     color: "transparent"
-    WlrLayershell.namespace: "quickshell:notification_center"
 
     // Background
     Rectangle {
@@ -42,7 +35,7 @@ PanelWindow {
         id: column
         anchors {
             fill: parent
-            bottomMargin: 20
+            bottomMargin: root.bottomPadding
         }
         spacing: Config.sizes.margins.normal
 
@@ -58,7 +51,7 @@ PanelWindow {
                 color: Config.colors.primary
 
                 font: Typography.title
-                text: "Notifications"
+                text: root.quantNotif > 0 ? `Notifications (${root.quantNotif})` : "Notifications"
             }
 
             Text {
@@ -101,35 +94,54 @@ PanelWindow {
         // Flickable + Repeater em vez de ListView: o ListView reposiciona o
         // conteúdo (contentY/originY) quando um delegate muda de altura, e era
         // isso que fazia a lista subir ao expandir um card.
-        Flickable {
-            id: list
+        // Wrapper: o Layout (tamanho/margens) fica aqui, e os FadeEdge são irmãos do
+        // Flickable. Se fossem filhos do Flickable, rolariam junto com o conteúdo.
+        Item {
+            id: listArea
             visible: root.notifications.length > 0
             Layout.fillWidth: true
             Layout.fillHeight: true
-            Layout.preferredHeight: contentHeight
+            Layout.preferredHeight: list.contentHeight
             Layout.leftMargin: Config.sizes.margins.big
             Layout.rightMargin: Config.sizes.margins.big
             Layout.bottomMargin: Config.sizes.margins.medium
 
-            clip: true
-            contentWidth: width
-            contentHeight: cards.implicitHeight
-            boundsBehavior: Flickable.StopAtBounds
+            Flickable {
+                id: list
+                anchors.fill: parent
 
-            ColumnLayout {
-                id: cards
-                width: list.width
-                spacing: Config.sizes.margins.normal
+                clip: true
+                contentWidth: width
+                contentHeight: cards.implicitHeight
+                boundsBehavior: Flickable.StopAtBounds
 
-                Repeater {
-                    model: root.notifications
+                ColumnLayout {
+                    id: cards
+                    width: list.width
+                    spacing: Config.sizes.margins.normal
 
-                    NotificationCard {
-                        required property NotificationData modelData
-                        Layout.fillWidth: true
-                        n: modelData
+                    Repeater {
+                        model: root.notifications
+
+                        NotificationCard {
+                            required property NotificationData modelData
+                            Layout.fillWidth: true
+                            n: modelData
+                        }
                     }
                 }
+            }
+
+            FadeEdge {
+                edge: Qt.TopEdge
+                fadeColor: Config.colors.bg
+                active: !list.atYBeginning
+            }
+
+            FadeEdge {
+                edge: Qt.BottomEdge
+                fadeColor: Config.colors.bg
+                active: !list.atYEnd
             }
         }
     }

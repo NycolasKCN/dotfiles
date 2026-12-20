@@ -5,6 +5,9 @@ import Quickshell
 import qs.bar
 import qs.components.osd
 import qs.components.notifications
+import qs.components.controlcenter
+import qs.services.controlcenter
+import qs.services.notifications
 import qs.config
 
 ShellRoot {
@@ -31,7 +34,13 @@ ShellRoot {
 
     Loader {
         active: true
-        sourceComponent: Notifications {}
+        sourceComponent: Scope {
+            NotificationArea {
+                notifications: NotificationService.popups
+                visible: !ControlCenterService.isCenterOpen
+            }
+            ControlCenter {}
+        }
     }
 
     Loader {

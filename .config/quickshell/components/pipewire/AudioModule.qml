@@ -141,7 +141,7 @@ Rectangle {
 
                 // 1) Nome do dispositivo (alto-falante p/ saída, microfone p/ entrada)
                 InfoRow {
-                    glyph: root.node.isSink ? Config.icons.pipewire.volume.medium : Config.icons.pipewire.mic.unmuted
+                    glyph: root.node?.isSink ? Config.icons.pipewire.volume.medium : Config.icons.pipewire.mic.unmuted
                     label: root.nodeName
                 }
 
@@ -178,7 +178,7 @@ Rectangle {
                 root.execControlCommand();
                 break;
             }
-            }
+        }
 
         onWheel: event => root.step(event.angleDelta.y > 0 ? 1 : -1)
     }

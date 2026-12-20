@@ -39,6 +39,7 @@ QtObject {
         }
         readonly property QtObject margins: QtObject {
             readonly property int none: 0
+            readonly property int tiny: 2
             readonly property int small: 4
             readonly property int medium: 8
             readonly property int normal: 6
@@ -141,9 +142,9 @@ QtObject {
         }
     }
     readonly property QtObject notifications: QtObject {
-        readonly property int width: 280
-        readonly property int centerWidth: 340
-        readonly property int centerHeight: 800
+        readonly property int width: 290
+        readonly property int panelWidth: 400
+        readonly property int panelHeight: 600
         readonly property int timeout: 5000
         readonly property int imageSize: 24
         readonly property QtObject icons: QtObject {
@@ -152,5 +153,9 @@ QtObject {
             readonly property string danger: "󰵙"
             readonly property string dnd: "󰂛"
         }
+    }
+    readonly property QtObject controlCenter: QtObject {
+        readonly property int centerWidth: 380
+        readonly property int centerHeight: 600
     }
 }

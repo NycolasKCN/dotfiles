@@ -6,6 +6,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 import Quickshell.Services.Notifications
+import qs.services.controlcenter
 
 Singleton {
     id: notifService
@@ -30,9 +31,9 @@ Singleton {
             });
             notifService.add(comp);
 
-            console.log(comp);
-            console.log("Lista: ", notifService.list);
-            console.log("Popup: ", notifService.popups);
+            // console.log(comp);
+            // console.log("Lista: ", notifService.list);
+            // console.log("Popup: ", notifService.popups);
         }
     }
 
@@ -66,10 +67,8 @@ Singleton {
     PersistentProperties {
         id: persist
         reloadableId: "persistedNotifStates"
-        property bool isCenterOpen: false
         property bool dnd: false
     }
-    property alias isCenterOpen: persist.isCenterOpen
     property alias dnd: persist.dnd
 
     function hasFullscreen(): bool {
@@ -80,16 +79,12 @@ Singleton {
         return false;
     }
 
-    function toggle_center() {
-        persist.isCenterOpen = !persist.isCenterOpen;
-    }
-
     function toggle_dnd() {
         persist.dnd = !persist.dnd;
     }
 
     function should_popup() {
-        if (persist.dnd || persist.isCenterOpen)
+        if (persist.dnd || ControlCenterService.isCenterOpen)
             return false;
         if (hasFullscreen())
             return false;
@@ -98,10 +93,6 @@ Singleton {
 
     IpcHandler {
         target: "notifications"
-
-        function toggle(): void {
-            notifService.toggle_center();
-        }
 
         function toggleDnd(): void {
             notifService.toggle_dnd();
