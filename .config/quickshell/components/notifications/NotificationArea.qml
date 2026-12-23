@@ -13,17 +13,15 @@ PanelWindow {
     anchors {
         right: true
         top: true
-        bottom: true
     }
     margins {
         right: Config.sizes.margins.medium
         top: Config.sizes.margins.medium
-        bottom: Config.sizes.margins.medium
     }
 
     implicitWidth: Config.notifications.width
     implicitHeight: column.implicitHeight
-    visible: root.notifications.length > 0 || ControlCenterService.isCenterOpen
+    visible: root.notifications.length > 0 && ControlCenterService.isCenterOpen
     color: "transparent"
     exclusionMode: ExclusionMode.Normal
     WlrLayershell.namespace: "quickshell:notification-area"
