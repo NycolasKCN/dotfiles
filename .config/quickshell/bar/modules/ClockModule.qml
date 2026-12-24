@@ -21,7 +21,7 @@ Item {
 
     RowLayout {
         id: row
-        spacing: Config.sizes.margins.small
+        spacing: Config.sizes.margins.normal
 
         SystemClock {
             id: clock
@@ -32,22 +32,34 @@ Item {
             Layout.alignment: Qt.AlignCenter
             verticalAlignment: Text.AlignVCenter
 
-            color: Config.colors.primary
-            font: Typography.base
             text: root.weekDay
+            color: Config.colors.fg
+            font{ 
+                family: Typography.bar.family;
+                pixelSize: Typography.bar.pixelSize;
+                bold: Typography.bar.bold
+                capitalization: Font.Capitalize
+            }
         }
 
         DotSeparator {
-            Layout.alignment: Qt.AlignVCenter
+            Layout.alignment: Qt.AlignCenter
+            Layout.bottomMargin: -1
+            Layout.leftMargin: -1
         }
 
         Text {
             id: hourText
             Layout.alignment: Qt.AlignCenter
-            Layout.leftMargin: 1
+            Layout.bottomMargin: -1
 
             color: Config.colors.fg
-            font: Typography.base
+            font{ 
+                family: Typography.bar.family;
+                pixelSize: Typography.bar.pixelSize + 2;
+                bold: Typography.bar.bold
+                capitalization: Font.Capitalize
+            }
             text: root.time
         }
     }

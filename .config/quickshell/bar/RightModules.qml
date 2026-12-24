@@ -15,8 +15,6 @@ RowLayout {
 
     NotificationModule {
         Layout.alignment: Qt.AlignCenter
-        Layout.leftMargin: -2
-        Layout.rightMargin: -2
     }
 
     LineSeparator {

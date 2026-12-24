@@ -31,5 +31,5 @@ Text {
     verticalAlignment: Text.AlignVCenter
 
     color: Config.colors.fg
-    font: Typography.body
+    font: Typography.bar
 }

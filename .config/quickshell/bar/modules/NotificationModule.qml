@@ -14,8 +14,8 @@ MouseArea {
     Text {
         id: label
         anchors.centerIn: parent
-        font: Typography.body
-        color: Config.colors.primary
+        font: Typography.bar
+        color: Config.colors.fg
         text: {
             if (NotificationService.dnd) {
                 return Config.notifications.icons.dnd;

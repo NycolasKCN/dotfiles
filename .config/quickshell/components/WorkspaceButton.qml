@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell.Hyprland
 import qs.config
+import qs.utils
 
 Rectangle {
     id: root
@@ -35,7 +36,7 @@ Rectangle {
     }
 
     readonly property bool isActive: workspace.focused || activeSpecial === workspace.name
-    implicitWidth: 24
+    implicitWidth: 22
     implicitHeight: 20
     radius: Config.sizes.radius.normal
     color: isActive ? Config.colors.primary : Config.colors.bg
@@ -51,9 +52,10 @@ Rectangle {
         text: Config.icons.workspace(root.workspace.name, root.workspace.id)
         color: root.isActive ? Config.colors.bg : Config.colors.primary
 
-        font.family: Config.fonts.primary
-        font.pointSize: Config.fonts.size.small
-        font.weight: Config.fonts.weight.medium
+        font: Typography.bar
+        // font.family: Config.fonts.primary
+        // font.pointSize: Config.fonts.size.small
+        // font.weight: Config.fonts.weight.medium
 
         Behavior on color {
             ColorAnimation {

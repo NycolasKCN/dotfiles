@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.config
 import qs.components.calendar
+import qs.utils
 
 RowLayout {
     id: root
@@ -23,11 +24,14 @@ RowLayout {
     Text {
         Layout.fillWidth: true
         horizontalAlignment: Text.AlignHCenter
-        text: `${Qt.locale("pt_BR").monthName(root.month)} ${root.year}`.toUpperCase()
-        color: Config.colors.primary
-        font.family: Config.fonts.primary
-        font.pointSize: Config.fonts.size.normal
-        font.weight: Config.fonts.weight.bold
+        text: `${Qt.locale("pt_BR").monthName(root.month)} ${root.year}`
+        color: Config.colors.fg
+        font {
+            family: Typography.title.family
+            pixelSize: Typography.title.pixelSize
+            weight: Typography.title.weight
+            capitalization: Font.Capitalize
+        }
     }
 
     CalendarButton {

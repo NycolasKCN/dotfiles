@@ -18,10 +18,11 @@ QtObject {
         readonly property string primary: "NotoSans Nerd Font"
         readonly property string secondary: "Inter"
         readonly property QtObject size: QtObject {
-            readonly property int tiny: 8
-            readonly property int small: 10
-            readonly property int normal: 11
-            readonly property int big: 13
+            readonly property int tiny: 11
+            readonly property int small: 12
+            readonly property int normal: 13
+            readonly property int title: 15
+            readonly property int big: 16
         }
         readonly property QtObject weight: QtObject {
             readonly property int medium: 600
@@ -41,8 +42,8 @@ QtObject {
             readonly property int none: 0
             readonly property int tiny: 2
             readonly property int small: 4
-            readonly property int medium: 8
             readonly property int normal: 6
+            readonly property int medium: 8
             readonly property int large: 10
             readonly property int big: 16
         }
@@ -75,7 +76,7 @@ QtObject {
 
         readonly property var tray: QtObject {
             readonly property string empty: "󱊔"
-            readonly property string full: "󱊖"
+            readonly property string full: ""
         }
 
         readonly property QtObject pipewire: QtObject {
@@ -91,7 +92,6 @@ QtObject {
                 readonly property string muted: ""
             }
         }
-        readonly property string controlCenter: ""
 
         function workspace(name, fallback) {
             return this.workspaces[name] ?? fallback;
@@ -128,7 +128,7 @@ QtObject {
     }
 
     readonly property QtObject bar: QtObject {
-        readonly property int height: 28
+        readonly property int height: 32
         readonly property int width: 1000
         readonly property int leftMargin: 24
         readonly property int rightMargin: 24

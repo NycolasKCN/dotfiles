@@ -1,5 +1,6 @@
 import QtQuick
 import qs.config
+import qs.utils
 
 Rectangle {
     id: root
@@ -32,8 +33,9 @@ Rectangle {
         text: root.day.getDate()
         color: root.textColor
         opacity: root.inMonth ? 1 : 0.3
-        font.family: Config.fonts.primary
-        font.pointSize: Config.fonts.size.normal
+        font: Typography.body
+        // font.family: Config.fonts.primary
+        // font.pointSize: Config.fonts.size.normal
     }
 
     Rectangle {

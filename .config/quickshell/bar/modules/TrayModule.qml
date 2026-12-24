@@ -23,7 +23,7 @@ WrapperRectangle {
     Text {
         id: icon
         text: root.trayIcon
-        font: Typography.title
+        font: Typography.bar
         color: Config.colors.fg
 
         MouseArea {
@@ -41,15 +41,15 @@ WrapperRectangle {
             color: "transparent"
 
             anchor.item: root
-            anchor.edges: Edges.Bottom      // use Edges.Top se a barra estiver embaixo
-            anchor.gravity: Edges.Bottom    // idem
+            anchor.edges: Edges.Bottom
+            anchor.gravity: Edges.Bottom
 
             implicitWidth: card.implicitWidth
             implicitHeight: card.implicitHeight + 6
 
             WrapperRectangle {
                 id: card
-                y: root.isOpen ? 6 : 0      // desliza um pouco para baixo ao abrir
+                y: root.isOpen ? 8 : 0      // desliza um pouco para baixo ao abrir
                 opacity: root.isOpen ? 1 : 0
                 margin: Config.sizes.margins.small * 2
 
@@ -72,7 +72,7 @@ WrapperRectangle {
                 }
 
                 Row {
-                    spacing: Config.sizes.margins.large
+                    spacing: Config.sizes.margins.large + 2
 
                     Repeater {
                         model: SystemTray.items
@@ -94,7 +94,7 @@ WrapperRectangle {
                             IconImage {
                                 id: itemIcon
                                 source: delegate.modelData.icon
-                                implicitSize: 18
+                                implicitSize: 20
                             }
 
                             QsMenuAnchor {

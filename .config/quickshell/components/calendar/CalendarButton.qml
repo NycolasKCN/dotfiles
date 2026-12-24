@@ -1,5 +1,6 @@
 import QtQuick
 import qs.config
+import qs.utils
 
 Rectangle {
     id: root
@@ -8,8 +9,8 @@ Rectangle {
 
     signal clicked
 
-    implicitWidth: 28
-    implicitHeight: 28
+    implicitWidth: 24
+    implicitHeight: 24
     radius: Config.sizes.radius.normal
     color: mouse.containsMouse ? Qt.alpha(Config.colors.fg, 0.12) : "transparent"
 
@@ -17,8 +18,9 @@ Rectangle {
         id: label
         anchors.centerIn: parent
         color: Config.colors.fg
-        font.family: Config.fonts.primary
-        font.pointSize: Config.fonts.size.big
+        font: Typography.base
+        // font.family: Config.fonts.primary
+        // font.pointSize: Config.fonts.size.big
     }
 
     MouseArea {

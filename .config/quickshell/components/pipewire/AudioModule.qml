@@ -73,7 +73,7 @@ Rectangle {
             horizontalAlignment: Text.AlignRight
 
             color: Config.colors.fg
-            font: Typography.body
+            font: Typography.bar
         }
 
         // Icon
@@ -82,7 +82,7 @@ Rectangle {
             horizontalAlignment: Text.AlignLeft
 
             color: Config.colors.fg
-            font: Typography.body
+            font: Typography.bar
         }
     }
 

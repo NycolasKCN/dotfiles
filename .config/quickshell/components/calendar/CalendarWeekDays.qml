@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.config
+import qs.utils
 
 RowLayout {
     spacing: Config.sizes.margins.small
@@ -17,8 +18,9 @@ RowLayout {
             horizontalAlignment: Text.AlignHCenter
             text: modelData
             color: index === 0 ? Config.colors.fg : Config.colors.muted
-            font.family: Config.fonts.primary
-            font.pointSize: Config.fonts.size.small
+            font: Typography.body
+            // font.family: Config.fonts.primary
+            // font.pointSize: Config.fonts.size.small
         }
     }
 }

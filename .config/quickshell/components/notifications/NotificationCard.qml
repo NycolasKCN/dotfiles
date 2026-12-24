@@ -87,6 +87,7 @@ Rectangle {
             }
 
             Text {
+                id: appName
                 text: root.n.appName
                 Layout.horizontalStretchFactor: 1
                 Layout.fillWidth: true
@@ -96,6 +97,7 @@ Rectangle {
             }
 
             Text {
+                id: hour
                 text: Qt.formatDateTime(n.time, "HH:mm")
                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                 color: Config.colors.muted
@@ -112,7 +114,7 @@ Rectangle {
                 font: Typography.caption
 
                 rotation: root.expanded ? 180 : 0
-                // Behavior on rotation { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                Behavior on rotation { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
 
                 MouseArea {
                     id: expandArea
@@ -152,10 +154,10 @@ Rectangle {
             // A altura é simplesmente a do Text (que já limita as linhas quando recolhido)
             implicitHeight: bodyText.implicitHeight
 
-            // Behavior on implicitHeight {
-            //     enabled: root.animateHeight
-            //     NumberAnimation { duration: 200; easing.type: Easing.OutCubic }
-            // }
+            Behavior on implicitHeight {
+                enabled: root.animateHeight
+                NumberAnimation { duration: 200; easing.type: Easing.OutCubic }
+            }
 
             Text {
                 id: bodyText

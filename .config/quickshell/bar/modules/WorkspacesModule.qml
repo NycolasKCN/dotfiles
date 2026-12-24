@@ -6,7 +6,7 @@ import qs.components
 
 RowLayout {
     id: workspacesRow
-    spacing: Config.sizes.margins.normal
+    spacing: Config.sizes.margins.small
 
     Repeater {
         model: Hyprland.workspaces

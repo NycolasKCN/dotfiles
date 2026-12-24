@@ -48,10 +48,10 @@ Rectangle {
             Text {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
-                color: Config.colors.primary
+                color: Config.colors.fg
 
+                text: root.quantNotif > 0 ? `Notificações (${root.quantNotif})` : "Notifications"
                 font: Typography.title
-                text: root.quantNotif > 0 ? `Notifications (${root.quantNotif})` : "Notifications"
             }
 
             Text {
