@@ -77,6 +77,9 @@
             "ferdium": {
                "alias": "whatsapp"
             },
+            "iriunwebcam": {
+               "alias": "Camera"
+            },
             "org.prismlauncher.PrismLauncher": {
                "alias": "Minecraft"
             }
@@ -85,6 +88,13 @@
       "clipboard": {
          "preferences": {
             "monitoring": true
+         },
+         "entrypoints": {
+            "history": {
+               "preferences": {
+                  "defaultAction": "copy"
+               }
+            }
          }
       },
       "core": {

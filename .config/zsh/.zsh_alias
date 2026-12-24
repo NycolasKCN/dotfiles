@@ -18,6 +18,8 @@ alias fonts='fc-list -f "%{family}\n"'
 alias untar='tar -xf'
 alias slurp='slurp -w 0'
 
+alias ard-cli='arduino-cli'
+
 alias tasks='btop'
 alias Docs='nautilus $HOME/Documents'
 alias Settings='cd ~/.config/hypr/ && nvim .'
@@ -41,3 +43,5 @@ alias ua-update-mirrors='export TMPFILE="$(mktemp)"; \
       && sudo mv $TMPFILE /etc/pacman.d/mirrorlist'
 
 alias i='sudo pacman -S'
+
+alias tman="tldr"

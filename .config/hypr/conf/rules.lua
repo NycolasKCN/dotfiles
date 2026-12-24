@@ -65,6 +65,14 @@ hl.window_rule({
 })
 
 hl.window_rule({
+	name = "Pinned opacity tag",
+	match = { tag = "pin_opacity" },
+
+	opacity = "0.6 override",
+	no_blur = true,
+})
+
+hl.window_rule({
 	name = "Remove shadow on tiled windows",
 	match = { float = false },
 	no_shadow = true,
@@ -93,16 +101,16 @@ hl.window_rule({
 
 	opacity = "1 override",
 })
-hl.window_rule({
-	name = "Open on workspace 2",
-	match = { class = [[jetbrains-webstorm]] },
-	workspace = "2 silent",
-})
-hl.window_rule({
-	name = "Open on workspace 3",
-	match = { class = [[jetbrains-idea]] },
-	workspace = "3 silent",
-})
+-- hl.window_rule({
+-- 	name = "Open on workspace 2",
+-- 	match = { class = [[jetbrains-webstorm]] },
+-- 	workspace = "2 silent",
+-- })
+-- hl.window_rule({
+-- 	name = "Open on workspace 3",
+-- 	match = { class = [[jetbrains-idea]] },
+-- 	workspace = "3 silent",
+-- })
 -- Jetbrains editors
 
 -- Other apps
@@ -132,9 +140,35 @@ hl.window_rule({
 	center = false,
 	no_blur = true,
 	opacity = "1 override",
-  min_size = "0 0"
+	min_size = "0 0",
 })
 -- Other apps
+
+hl.window_rule({
+	name = "no-blur-xwayland-menus",
+	match = {
+		xwayland = true,
+		float = true,
+		class = "^$",
+		title = "^$",
+	},
+	no_blur = true,
+	opacity = "1 override",
+})
+
+hl.window_rule({
+	name = "xwayland-video-bridge-fixes",
+	match = {
+		class = "xwaylandvideobridge",
+	},
+
+	no_initial_focus = true,
+	no_focus = true,
+	no_anim = true,
+	no_blur = true,
+	max_size = { 1, 1 },
+	opacity = 0.0,
+})
 
 -- Float rules
 hl.window_rule({
@@ -146,21 +180,18 @@ hl.window_rule({
 floatCenterWindow("Network Manager Connection Editor", { class = [[nm-connection-editor]] })
 floatCenterWindow("Gnome Displays", { class = [[org.gnome.NetworkDisplays]] })
 floatCenterWindow("Nautilus", { class = "org.gnome.Nautilus" })
+floatCenterWindow("Neom", { class = "nemo" })
 floatCenterWindow("Bitwarden", { class = "Bitwarden" }, "900 800")
 floatCenterWindow("CopyQ", { class = "com.github.hluk.copyq" }, "900 800")
 floatCenterWindow("Pavucontrol", { class = "org.pulseaudio.pavucontrol" }, "800 650")
 
--- Float bitwarden popup on firefox
--- setFloatWindow([[[Ee]xtension.*[Bb]itwarden.*]], {x = 800, y = 600})
-setFloatWindow("Extension: (Bitwarden Password Manager) - Bitwarden — Zen Browser", { x = 800, y = 600 })
-
 hl.window_rule({
 	name = "xdg-portals",
-	match = { class = [[xdg-desktop-portal.*]] },
-
+	match = { class = "xdg-desktop-portal.*" },
 	border_size = 0,
 	float = true,
 	size = "650 600",
+	opacity = "1 override",
 })
 
 hl.window_rule({
@@ -205,8 +236,8 @@ hl.layer_rule({
 	name = "vicinae",
 	match = { namespace = [[vicinae]] },
 
-	blur = true,
-	ignore_alpha = 0.1,
+	blur = false,
+	ignore_alpha = 0.4,
 })
 
 hl.layer_rule({
@@ -216,6 +247,29 @@ hl.layer_rule({
 	blur = true,
 	ignore_alpha = 0.4,
 	animation = "slide top",
+})
+
+hl.layer_rule({
+	name = "quickshell-status-bar",
+	match = { namespace = [[quickshell:bar]] },
+
+	blur = true,
+	ignore_alpha = 0.4,
+	animation = "slide top",
+})
+
+hl.layer_rule({
+	name = "quickshell-notification-area",
+	match = { namespace = [[quickshell:notification-area]] },
+
+	animation = "slide right",
+})
+
+hl.layer_rule({
+	name = "quickshell-control-center",
+	match = { namespace = [[quickshell:control-center]] },
+
+	animation = "slide right",
 })
 
 hl.layer_rule({
@@ -256,14 +310,36 @@ end
 -- WORKSPACES RULES
 -- ------------------------------------------------
 
-hl.workspace_rule({
-	workspace = "special:terminal",
-	on_created_empty = "kitty",
-})
+local workspace_programs = {
+	-- ["special:notes"] = { "obsidian" },
+	["special:terminal"] = { "kitty" },
+}
 
--- hl.workspace_rule({
---   workspace = "special:notes", on_created_empty = "obsidian",
--- })
+hl.on("workspace.created", function(ws)
+	if not ws.is_empty then
+		return
+	end
+
+	-- use programs associated with window id by default
+	local program = ws.id and workspace_programs[tostring(ws.id)] or workspace_programs[ws.name]
+	if program == nil then
+		return
+	end
+
+	local cmd, provided_rules = table.unpack(program)
+	-- shallow-copy the rules table so we can add the workspace to it
+	local rules = {}
+	if provided_rules ~= nil then
+		for k, v in provided_rules do
+			rules[k] = v
+		end
+	end
+	-- force program to open on desired workspace, even if focus is moved to another
+	-- workspace before the program window appears
+	rules.workspace = (ws.id and tostring(ws.id) or ws.name) .. " silent"
+	-- run it!
+	hl.exec_cmd(cmd, rules)
+end)
 
 -- No border when alone in screen
 hl.window_rule({
@@ -278,3 +354,98 @@ hl.window_rule({
 -- ------------------------------------------------
 -- EVENTS
 -- ------------------------------------------------
+
+local popup_rules = {
+	{ title = "^Extension:", width = 800, height = 600 },
+	{ title = "^Fazer login", width = 1280, height = 720 },
+	-- { title = "^Enviar arquivo", width = 900, height = 600 },
+}
+
+local function find_rule(title)
+	for _, rule in ipairs(popup_rules) do
+		if title:match(rule.title) then
+			return rule
+		end
+	end
+	return nil
+end
+
+hl.on("window.open", function(w)
+	local zenClass = "zen"
+	if w.class ~= zenClass then
+		return
+	end
+	if w.initial_title ~= "Zen Browser" then
+		return
+	end
+
+	local ff_windows = hl.get_windows({ class = zenClass })
+	if #ff_windows <= 1 then
+		return
+	end
+
+	hl.dispatch(hl.dsp.window.float({ action = "set", window = w }))
+
+	local sub
+	sub = hl.on("window.title", function(tw)
+		if tw.address ~= w.address then
+			return
+		end
+		if
+			tw.title == ""
+			or tw.title == "Zen Browser"
+			or tw.title == "about:blank"
+			or tw.title:match("^about:.*Zen Browser$")
+		then
+			hl.dispatch(hl.dsp.window.float({ action = "unset", window = w }))
+			return
+		end
+
+		sub:remove()
+
+		local rule = find_rule(tw.title)
+		if rule then
+      print("Achou a rule")
+			hl.dispatch(hl.dsp.window.resize({
+				x = rule.width,
+				y = rule.height,
+				relative = false,
+				window = tw,
+			}))
+			hl.dispatch(hl.dsp.window.center({ window = tw }))
+			hl.dispatch(hl.dsp.focus({ window = tw }))
+		else
+			hl.dispatch(hl.dsp.window.float({ action = "unset", window = tw }))
+		end
+	end)
+end)
+
+-- float all qbittorrent windows except the main one
+-- hl.on("window.open", function(w)
+-- 	if w.class ~= "org.qbittorrent.qBittorrent" then
+-- 		return
+-- 	end
+--
+-- 	if w.initial_title:find("qBittorrent v%d") then
+--     return
+--   end
+--
+-- 	hl.dispatch(hl.dsp.window.float({ action = "set", window = w }))
+--
+-- 	local sub
+-- 	sub = hl.on("window.title", function(tw)
+-- 		if tw.address ~= w.address then
+-- 			return
+-- 		end
+--
+-- 		sub:remove()
+--
+-- 		if tw.title:find("qBittorrent v%d") then
+-- 			hl.dispatch(hl.dsp.window.float({ action = "unset", window = tw }))
+-- 		else
+-- 			hl.dispatch(hl.dsp.window.resize({ x = 1280, y = 720, window = tw }))
+--       hl.dispatch(hl.dsp.window.center({ window = tw }))
+-- 			hl.dispatch(hl.dsp.focus({ window = tw }))
+-- 		end
+-- end)
+-- 	end)
