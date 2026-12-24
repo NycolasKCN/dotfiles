@@ -144,6 +144,32 @@ hl.window_rule({
 })
 -- Other apps
 
+hl.window_rule({
+	name = "no-blur-xwayland-menus",
+	match = {
+		xwayland = true,
+		float = true,
+		class = "^$",
+		title = "^$",
+	},
+	no_blur = true,
+	opacity = "1 override",
+})
+
+hl.window_rule({
+	name = "xwayland-video-bridge-fixes",
+	match = {
+		class = "xwaylandvideobridge",
+	},
+
+	no_initial_focus = true,
+	no_focus = true,
+	no_anim = true,
+	no_blur = true,
+	max_size = { 1, 1 },
+	opacity = 0.0,
+})
+
 -- Float rules
 hl.window_rule({
 	name = "Float min size",
@@ -154,81 +180,10 @@ hl.window_rule({
 floatCenterWindow("Network Manager Connection Editor", { class = [[nm-connection-editor]] })
 floatCenterWindow("Gnome Displays", { class = [[org.gnome.NetworkDisplays]] })
 floatCenterWindow("Nautilus", { class = "org.gnome.Nautilus" })
+floatCenterWindow("Neom", { class = "nemo" })
 floatCenterWindow("Bitwarden", { class = "Bitwarden" }, "900 800")
 floatCenterWindow("CopyQ", { class = "com.github.hluk.copyq" }, "900 800")
 floatCenterWindow("Pavucontrol", { class = "org.pulseaudio.pavucontrol" }, "800 650")
-
--- Float browser popups
-hl.on("window.open", function(w)
-	if w.class ~= "zen" then
-		return
-	end
-	if w.initial_title ~= "Zen Browser" then
-		return
-	end
-
-	local ff_windows = hl.get_windows({ class = "zen" })
-	if #ff_windows <= 1 then
-		return
-	end
-
-	hl.dispatch(hl.dsp.window.float({ action = "set", window = w }))
-
-	local sub
-	sub = hl.on("window.title", function(tw)
-		if tw.address ~= w.address then
-			return
-		end
-		if
-			tw.title == ""
-			or tw.title == "Zen Browser"
-			or tw.title == "about:blank"
-			or tw.title:match("^about:.*Zen Browser$")
-		then
-			return
-		end
-
-		sub:remove()
-
-		if tw.title:match("^Extension:") or tw.title:match("^Fazer login") then
-			hl.dispatch(hl.dsp.window.resize({ x = 1280, y = 720, window = tw }))
-			hl.dispatch(hl.dsp.window.center({ window = tw }))
-			hl.dispatch(hl.dsp.focus({ window = tw }))
-		else
-			hl.dispatch(hl.dsp.window.float({ action = "unset", window = tw }))
-		end
-	end)
-end)
-
--- float all qbittorrent windows except the main one
--- hl.on("window.open", function(w)
--- 	if w.class ~= "org.qbittorrent.qBittorrent" then
--- 		return
--- 	end
---
--- 	if w.initial_title:find("qBittorrent v%d") then
---     return
---   end
---
--- 	hl.dispatch(hl.dsp.window.float({ action = "set", window = w }))
---
--- 	local sub
--- 	sub = hl.on("window.title", function(tw)
--- 		if tw.address ~= w.address then
--- 			return
--- 		end
---
--- 		sub:remove()
---
--- 		if tw.title:find("qBittorrent v%d") then
--- 			hl.dispatch(hl.dsp.window.float({ action = "unset", window = tw }))
--- 		else
--- 			hl.dispatch(hl.dsp.window.resize({ x = 1280, y = 720, window = tw }))
---       hl.dispatch(hl.dsp.window.center({ window = tw }))
--- 			hl.dispatch(hl.dsp.focus({ window = tw }))
--- 		end
--- 	end)
--- end)
 
 hl.window_rule({
 	name = "xdg-portals",
@@ -281,8 +236,8 @@ hl.layer_rule({
 	name = "vicinae",
 	match = { namespace = [[vicinae]] },
 
-	blur = true,
-	ignore_alpha = 0.1,
+	blur = false,
+	ignore_alpha = 0.4,
 })
 
 hl.layer_rule({
@@ -305,14 +260,14 @@ hl.layer_rule({
 
 hl.layer_rule({
 	name = "quickshell-notification-area",
-	match = { namespace = [[quickshell:notification_area]] },
+	match = { namespace = [[quickshell:notification-area]] },
 
 	animation = "slide right",
 })
 
 hl.layer_rule({
-	name = "quickshell-notification-center",
-	match = { namespace = [[quickshell:notification_center]] },
+	name = "quickshell-control-center",
+	match = { namespace = [[quickshell:control-center]] },
 
 	animation = "slide right",
 })
@@ -399,3 +354,98 @@ hl.window_rule({
 -- ------------------------------------------------
 -- EVENTS
 -- ------------------------------------------------
+
+local popup_rules = {
+	{ title = "^Extension:", width = 800, height = 600 },
+	{ title = "^Fazer login", width = 1280, height = 720 },
+	-- { title = "^Enviar arquivo", width = 900, height = 600 },
+}
+
+local function find_rule(title)
+	for _, rule in ipairs(popup_rules) do
+		if title:match(rule.title) then
+			return rule
+		end
+	end
+	return nil
+end
+
+hl.on("window.open", function(w)
+	local zenClass = "zen"
+	if w.class ~= zenClass then
+		return
+	end
+	if w.initial_title ~= "Zen Browser" then
+		return
+	end
+
+	local ff_windows = hl.get_windows({ class = zenClass })
+	if #ff_windows <= 1 then
+		return
+	end
+
+	hl.dispatch(hl.dsp.window.float({ action = "set", window = w }))
+
+	local sub
+	sub = hl.on("window.title", function(tw)
+		if tw.address ~= w.address then
+			return
+		end
+		if
+			tw.title == ""
+			or tw.title == "Zen Browser"
+			or tw.title == "about:blank"
+			or tw.title:match("^about:.*Zen Browser$")
+		then
+			hl.dispatch(hl.dsp.window.float({ action = "unset", window = w }))
+			return
+		end
+
+		sub:remove()
+
+		local rule = find_rule(tw.title)
+		if rule then
+      print("Achou a rule")
+			hl.dispatch(hl.dsp.window.resize({
+				x = rule.width,
+				y = rule.height,
+				relative = false,
+				window = tw,
+			}))
+			hl.dispatch(hl.dsp.window.center({ window = tw }))
+			hl.dispatch(hl.dsp.focus({ window = tw }))
+		else
+			hl.dispatch(hl.dsp.window.float({ action = "unset", window = tw }))
+		end
+	end)
+end)
+
+-- float all qbittorrent windows except the main one
+-- hl.on("window.open", function(w)
+-- 	if w.class ~= "org.qbittorrent.qBittorrent" then
+-- 		return
+-- 	end
+--
+-- 	if w.initial_title:find("qBittorrent v%d") then
+--     return
+--   end
+--
+-- 	hl.dispatch(hl.dsp.window.float({ action = "set", window = w }))
+--
+-- 	local sub
+-- 	sub = hl.on("window.title", function(tw)
+-- 		if tw.address ~= w.address then
+-- 			return
+-- 		end
+--
+-- 		sub:remove()
+--
+-- 		if tw.title:find("qBittorrent v%d") then
+-- 			hl.dispatch(hl.dsp.window.float({ action = "unset", window = tw }))
+-- 		else
+-- 			hl.dispatch(hl.dsp.window.resize({ x = 1280, y = 720, window = tw }))
+--       hl.dispatch(hl.dsp.window.center({ window = tw }))
+-- 			hl.dispatch(hl.dsp.focus({ window = tw }))
+-- 		end
+-- end)
+-- 	end)

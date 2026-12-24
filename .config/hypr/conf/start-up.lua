@@ -23,7 +23,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("blueman-applet")
   end
 
-  hl.exec_cmd("udiskie")
+  hl.exec_cmd("udiskie --appindicator")
   hl.exec_cmd("swaync & swaync-client -df")
   hl.exec_cmd("kdeconnectd & kdeconnect-indicator")
   hl.exec_cmd("hyprpaper & hypridle")

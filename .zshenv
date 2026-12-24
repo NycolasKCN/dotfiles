@@ -53,3 +53,9 @@ export PYTHON_HISTORY="-"
 
 # Wget
 export WGETRC="$XDG_CONFIG_HOME/wgetrc"
+
+# Arduino
+export ARDUINO_CONFIG_FILE="$HOME/.config/arduino15/arduino-cli.yaml"
+export ARDUINO_DIRECTORIES_DATA="$HOME/.config/arduino15"
+export ARDUINO_DIRECTORIES_DOWNLOADS="$HOME/.config/arduino15/staging"
+export ARDUINO_DIRECTORIES_USER="$HOME/projects/arduino-projects"

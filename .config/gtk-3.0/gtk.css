@@ -1,0 +1,4 @@
+window {
+    background-color: rgba(40, 40, 40, 0.8);
+    backdrop-filter: blur(40px);
+}

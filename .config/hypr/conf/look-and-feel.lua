@@ -21,28 +21,42 @@ hl.config({
   decoration = {
     rounding = 16,
     active_opacity = 1.0,
-    inactive_opacity = 0.9,
+    inactive_opacity = 0.85,
     fullscreen_opacity = 1.0,
     dim_special = 0,
 
     blur = {
       enabled = true,
+      variant = "kawase",
+
       size = 4,
       passes = 4,
-      -- variant = "gc",
+      brightness = 1,
+      contrast = 2,
+      noise = 0.01,
+      vibrancy = 0.16,
+      vibrancy_darkness = 0.16,
 
       new_optimizations = true,
       ignore_opacity = true,
       special = false,
-      popups = false,
-      popups_ignorealpha = 0.1,
+      popups = true,
+      popups_ignorealpha = 0.2,
+
+      acrylic = {
+        aberration = 0.25,
+        bulb = 48,
+        clarity = 1,
+        refraction = 48,
+        tint = "rgba(176, 239, 245, 240)",
+      }
     },
 
     shadow = {
       enabled = true,
       range = 32,
       render_power = 2,
-      color = "rgba(00000050)",
+      color = "rgba(0, 0, 0, 125)",
     },
   },
 

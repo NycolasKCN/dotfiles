@@ -33,31 +33,33 @@ hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 -- -- Nvidia
 local host = require("conf.utils.host")
 if host.isDesktop() then
-  hl.env("LIBVA_DRIVER_NAME", "nvidia")
-  hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
+	hl.env("LIBVA_DRIVER_NAME", "nvidia")
+	hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
 end
 -- ------------------------------------------------
 
 -- General Config
 hl.config({
-  general = {
-    -- snap = {
-    --   enable = true,
-    --   monitor_gap = 15,
-    -- }
-  },
-  misc = {
-    force_default_wallpaper = 0,
-    disable_hyprland_logo = 1,
-  },
-  xwayland = {
-    force_zero_scaling = true
-  },
-  binds = {
-    drag_threshold = 16,
-    pass_mouse_when_bound = false,
-    scroll_event_delay = 10,
-  },
+	general = {
+		-- snap = {
+		--   enable = true,
+		--   monitor_gap = 15,
+		-- }
+	},
+	misc = {
+		force_default_wallpaper = false,
+		disable_hyprland_logo = true,
+		mouse_move_enables_dpms = true,
+		key_press_enables_dpms = true,
+	},
+	xwayland = {
+		force_zero_scaling = true,
+	},
+	binds = {
+		drag_threshold = 16,
+		pass_mouse_when_bound = false,
+		scroll_event_delay = 10,
+	},
 })
 
 -- Configs
